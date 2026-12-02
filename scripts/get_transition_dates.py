@@ -30,9 +30,9 @@ def main():
                                         .reset_index()\
                                         .values
     print(
-        "TRANSITION_DATES_TS = [\r\n   ",
-        "\r\n    ".join([f"({t[4]}, {t[5]}), # {t[1]}: {t[2]}, {t[3]}" for t in transition_dates_]),
-        "\r\n]"
+        "TRANSITION_DATES_TS = [\n   ",
+        "\n    ".join([f"({t[4]}, {t[5]}), # {t[1]}: {t[2]}, {t[3]}" for t in transition_dates_]),
+        "\n]"
     )
 
 
