@@ -101,7 +101,7 @@ Run `pip install --upgrade sp2ts`.
 
 Clone the repo locally, then run the following command from the repo's root:
 
-```>> python -m Tests.test_sp2ts```
+```>> python -m tests.test_sp2ts```
 
 ## Who do I talk to?
 

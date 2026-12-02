@@ -4,7 +4,7 @@ Unit tests for the sp2ts library.
 
 .. code:: console
 
-    $ python Tests\test_sp2ts.py
+    $ python tests\test_sp2ts.py
 
 Jamie Taylor 2020-03-31
 """
