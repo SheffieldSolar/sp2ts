@@ -8,12 +8,11 @@ timestamps and Python datetime objects.
 
 """
 
-from typing import Optional, Tuple
-from datetime import datetime, date, time, timedelta
 import argparse
+from datetime import date, datetime, time, timedelta
 
-import pytz
 import numpy as np
+import pytz
 
 # See get_transition_dates.py
 TRANSITION_DATES_TS = [
@@ -68,7 +67,7 @@ TRANSITION_DATES_TS = [
 ]
 
 
-def to_unixtime(datetime_: datetime, timezone_: Optional[str] = None) -> int:
+def to_unixtime(datetime_: datetime, timezone_: str | None = None) -> int:
     """
     Convert a python datetime object, *datetime_*, into unixtime int
 
@@ -193,7 +192,7 @@ def sp2dt(date_: date, sp_: int, closed: str = "right") -> datetime:
     return from_unixtime(sp2ts(date_, sp_, closed))
 
 
-def ts2sp(timestamp_: int) -> Tuple[date, int]:
+def ts2sp(timestamp_: int) -> tuple[date, int]:
     """
     Convert a unix timestamp into a date and settlement period. Settlement periods are considered to
     be "closed right" i.e. SP 1 refers to the interval 00:00:00 < t <= 00:30:00.
@@ -238,7 +237,7 @@ def ts2sp(timestamp_: int) -> Tuple[date, int]:
     return (date_, sp_)
 
 
-def dt2sp(datetime_: datetime, timezone_: Optional[str] = None) -> Tuple[date, int]:
+def dt2sp(datetime_: datetime, timezone_: str | None = None) -> tuple[date, int]:
     """
     Convert a Python datetime object into a date and settlement period. Settlement periods are
     considered to be "closed right" i.e. SP 1 refers to the interval 00:00:00 < t <= 00:30:00.
@@ -267,9 +266,8 @@ def dt2sp(datetime_: datetime, timezone_: Optional[str] = None) -> Tuple[date, i
 def _validate_datetime(name, datetime_, require_tzinfo=False):
     if not isinstance(datetime_, datetime):
         raise TypeError(f"`{name}` must be of type datetime.datetime")
-    if require_tzinfo:
-        if not datetime_.tzinfo:
-            raise ValueError(f"`{name}` is missing tzinfo")
+    if require_tzinfo and not datetime_.tzinfo:
+        raise ValueError(f"`{name}` is missing tzinfo")
 
 
 def _validate_date(name, date_):
@@ -354,11 +352,10 @@ def parse_options():
         except Exception as err:
             raise Exception("Failed to parse dt, make sure you use <yyyy-mm-ddTHH:MM:SS> format.") \
                   from err
-    if options.tz:
-        if options.tz not in pytz.all_timezones:
-            supported_timezones = ", ".join([f"'{tz}'" for tz in pytz.all_timezones])
-            print(f"The specified timezone (-tz/--timezone) '{options.tz}' was not recognised. "
-                  f"Here's a full list of supported time zones: \n{supported_timezones}")
+    if options.tz and options.tz not in pytz.all_timezones:
+        supported_timezones = ", ".join([f"'{tz}'" for tz in pytz.all_timezones])
+        print(f"The specified timezone (-tz/--timezone) '{options.tz}' was not recognised. "
+              f"Here's a full list of supported time zones: \n{supported_timezones}")
     return options
 
 

@@ -9,7 +9,7 @@ Example usage of the sp2ts module.
 
 from datetime import date
 
-from sp2ts import sp2ts, ts2sp, from_unixtime
+from sp2ts import from_unixtime, sp2ts, ts2sp
 
 
 def main():

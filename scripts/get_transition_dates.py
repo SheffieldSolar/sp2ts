@@ -8,9 +8,9 @@ Jamie Taylor
 """
 
 from datetime import datetime, time
-from pytz import timezone
 
 import pandas as pd
+from pytz import timezone
 
 from sp2ts import to_unixtime
 

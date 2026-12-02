@@ -10,10 +10,11 @@ Jamie Taylor 2020-03-31
 """
 
 import unittest
-from datetime import datetime, date
+from datetime import date, datetime
+
 import pytz
 
-from sp2ts import to_unixtime, from_unixtime, sp2ts, ts2sp
+from sp2ts import from_unixtime, sp2ts, to_unixtime, ts2sp
 
 TEST_VALUES = [ # Should probably load these from file or at least a separate module for neatness
     # --- Test SP 24 around clock change ---

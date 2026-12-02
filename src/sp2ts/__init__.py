@@ -1,3 +1,3 @@
-from sp2ts.sp2ts import sp2ts, to_unixtime, from_unixtime, sp2dt, ts2sp, dt2sp, main
+from sp2ts.sp2ts import dt2sp, from_unixtime, main, sp2dt, sp2ts, to_unixtime, ts2sp
 
-__all__ = ["sp2ts", "to_unixtime", "from_unixtime", "sp2dt", "ts2sp", "dt2sp", "main"]
+__all__ = ["dt2sp", "from_unixtime", "main", "sp2dt", "sp2ts", "to_unixtime", "ts2sp"]
