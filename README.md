@@ -33,10 +33,10 @@ This is a command line interface (CLI) for the sp2ts module.
 optional arguments:
   -h, --help            show this help message and exit
   -d <yyyy-mm-dd>, --date <yyyy-mm-dd>
-                        Specify a date (use only in conjuction with
+                        Specify a date (use only in conjunction with
                         -sp/--settlement-period).
   -sp <[1..50]>, --settlement-period <[1..50]>
-                        Specify a settlement period (use only in conjuction
+                        Specify a settlement period (use only in conjunction
                         with -d/--date).
   -ts <seconds since epoch>, --timestamp <seconds since epoch>
                         Specify a timestamp (all other options will be

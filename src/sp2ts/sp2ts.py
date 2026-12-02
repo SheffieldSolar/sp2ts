@@ -195,7 +195,7 @@ def sp2dt(date_: date, sp_: int, closed: str = "right") -> datetime:
 
 def ts2sp(timestamp_: int) -> Tuple[date, int]:
     """
-    Convert a unix timestamp into a date and settlement period. Settlent periods are considered to
+    Convert a unix timestamp into a date and settlement period. Settlement periods are considered to
     be "closed right" i.e. SP 1 refers to the interval 00:00:00 < t <= 00:30:00.
 
     Parameters
@@ -240,7 +240,7 @@ def ts2sp(timestamp_: int) -> Tuple[date, int]:
 
 def dt2sp(datetime_: datetime, timezone_: Optional[str] = None) -> Tuple[date, int]:
     """
-    Convert a Python datetime object into a date and settlement period. Settlent periods are
+    Convert a Python datetime object into a date and settlement period. Settlement periods are
     considered to be "closed right" i.e. SP 1 refers to the interval 00:00:00 < t <= 00:30:00.
 
     Parameters
@@ -290,7 +290,7 @@ def _validate_timestamp(name, timestamp_):
     if not isinstance(timestamp_, (int, np.int32, np.int64)):
         raise TypeError(f"`{name}` must be of type int")
     if timestamp_ < 0:
-        raise ValueError("Inavalid value for `{name}`, Unix timestamps cannot be negative")
+        raise ValueError("Invalid value for `{name}`, Unix timestamps cannot be negative")
 
 
 def _validate_closed(name, closed):
@@ -326,11 +326,11 @@ def parse_options():
                                                   "the sp2ts module."),
                                      epilog="Jamie Taylor, 2020-03-31")
     parser.add_argument("-d", "--date", dest="date_", action="store", required=False, type=str,
-                        metavar="<yyyy-mm-dd>", help="Specify a date (use only in conjuction with "
+                        metavar="<yyyy-mm-dd>", help="Specify a date (use only in conjunction with "
                                                      "-sp/--settlement-period).")
     parser.add_argument("-sp", "--settlement-period", dest="sp_", action="store", required=False,
                         type=int, metavar="<[1..50]>", help="Specify a settlement period (use only "
-                                                            "in conjuction with -d/--date).")
+                                                            "in conjunction with -d/--date).")
     parser.add_argument("-ts", "--timestamp", dest="timestamp_", action="store", required=False,
                         type=int, metavar="<seconds since epoch>",
                         help="Specify a timestamp (all other options will be ignored).")
