@@ -154,8 +154,10 @@ def sp2ts(date_: date, sp_: int, closed: str = "right") -> int:
     min_date = from_unixtime(TRANSITION_DATES_TS[0][0]).date()
     max_date = from_unixtime(TRANSITION_DATES_TS[-1][1]).date()
     if date_ < min_date or date_ > max_date:
-        raise ValueError(f"`date_` is outside supported range: {date_.isoformat()} (supported "
-                         f"range is {min_date.isoformat()} <= date_ <= {max_date.isoformat()}")
+        raise ValueError(
+            f"`date_` is outside supported range: {date_.isoformat()} (supported "
+            f"range is {min_date.isoformat()} <= date_ <= {max_date.isoformat()}"
+        )
     date_ts = to_unixtime(datetime.combine(date_, time()), "UTC")
     ts_raw = date_ts + 30 * 60 * int(sp_)
     if any(x[0] < date_ts <= x[1] for x in TRANSITION_DATES_TS):
@@ -212,14 +214,16 @@ def ts2sp(timestamp_: int) -> tuple[date, int]:
     """
     _validate_timestamp("timestamp_", timestamp_)
     if timestamp_ < TRANSITION_DATES_TS[0][0] or timestamp_ > TRANSITION_DATES_TS[-1][1]:
-        raise ValueError(f"`timestamp_` is outside supported range: {timestamp_} (supported range "
-                         f"is {TRANSITION_DATES_TS[0][0]} <= timestamp_ <= "
-                         f"{TRANSITION_DATES_TS[-1][1]}")
+        raise ValueError(
+            f"`timestamp_` is outside supported range: {timestamp_} (supported range "
+            f"is {TRANSITION_DATES_TS[0][0]} <= timestamp_ <= "
+            f"{TRANSITION_DATES_TS[-1][1]}"
+        )
     if timestamp_ % 1800 != 0:
         raise ValueError(f"`timestamp_` does not fall on settlement period boundary: {timestamp_}")
     d_ts = (timestamp_ // 86400) * 86400
     date_ = from_unixtime(timestamp_).date()
-    hours = (timestamp_ % 86400) / 3600.
+    hours = (timestamp_ % 86400) / 3600.0
     sp_ = int(hours / 0.5)
     if any(x[0] < d_ts <= x[1] for x in TRANSITION_DATES_TS):
         # Add an hour for BST
@@ -279,9 +283,9 @@ def _validate_timezone(name, timezone_):
     if timezone_ is not None and not isinstance(timezone_, str):
         raise TypeError(f"`{name}` must be of type string")
     # try:
-        # tzinfo = pytz.timezone(timezone_)
+    # tzinfo = pytz.timezone(timezone_)
     # except pytz.exceptions.UnknownTimeZoneError:
-        # raise ValueError(f"Unknown timezone '{timezone_}'")
+    # raise ValueError(f"Unknown timezone '{timezone_}'")
 
 
 def _validate_timestamp(name, timestamp_):
@@ -314,31 +318,69 @@ def _validate_sp(name, sp_, date_):
         raise TypeError(f"`{name}` must be of type int")
     max_sp = _max_sp(date_)
     if not 1 <= sp_ <= max_sp:
-        raise ValueError(f"`{name}` must be in the interval 1 <= {name} <= {max_sp} on date "
-                         f"{date_.isoformat()}, got {sp_}")
+        raise ValueError(
+            f"`{name}` must be in the interval 1 <= {name} <= {max_sp} on date "
+            f"{date_.isoformat()}, got {sp_}"
+        )
 
 
 def parse_options():
     """Parse command line options."""
-    parser = argparse.ArgumentParser(description=("This is a command line interface (CLI) for "
-                                                  "the sp2ts module."),
-                                     epilog="Jamie Taylor, 2020-03-31")
-    parser.add_argument("-d", "--date", dest="date_", action="store", required=False, type=str,
-                        metavar="<yyyy-mm-dd>", help="Specify a date (use only in conjunction with "
-                                                     "-sp/--settlement-period).")
-    parser.add_argument("-sp", "--settlement-period", dest="sp_", action="store", required=False,
-                        type=int, metavar="<[1..50]>", help="Specify a settlement period (use only "
-                                                            "in conjunction with -d/--date).")
-    parser.add_argument("-ts", "--timestamp", dest="timestamp_", action="store", required=False,
-                        type=int, metavar="<seconds since epoch>",
-                        help="Specify a timestamp (all other options will be ignored).")
-    parser.add_argument("-dt", "--datetime", dest="dt", action="store", required=False, type=str,
-                        metavar="<yyyy-mm-ddTHH:MM:SS>", help="Specify a datetime (optionally also "
-                                                              "specify -tz/--timezone).")
-    parser.add_argument("-tz", "--timezone", dest="tz", action="store", required=False,
-                        type=str, metavar="<Olson timezone string>", default="UTC",
-                        help="Specify a timezone (used only in conjunction with -dt/--datetime, "
-                             "default is 'UTC').")
+    parser = argparse.ArgumentParser(
+        description=("This is a command line interface (CLI) for the sp2ts module."),
+        epilog="Jamie Taylor, 2020-03-31",
+    )
+    parser.add_argument(
+        "-d",
+        "--date",
+        dest="date_",
+        action="store",
+        required=False,
+        type=str,
+        metavar="<yyyy-mm-dd>",
+        help="Specify a date (use only in conjunction with -sp/--settlement-period).",
+    )
+    parser.add_argument(
+        "-sp",
+        "--settlement-period",
+        dest="sp_",
+        action="store",
+        required=False,
+        type=int,
+        metavar="<[1..50]>",
+        help="Specify a settlement period (use only in conjunction with -d/--date).",
+    )
+    parser.add_argument(
+        "-ts",
+        "--timestamp",
+        dest="timestamp_",
+        action="store",
+        required=False,
+        type=int,
+        metavar="<seconds since epoch>",
+        help="Specify a timestamp (all other options will be ignored).",
+    )
+    parser.add_argument(
+        "-dt",
+        "--datetime",
+        dest="dt",
+        action="store",
+        required=False,
+        type=str,
+        metavar="<yyyy-mm-ddTHH:MM:SS>",
+        help="Specify a datetime (optionally also specify -tz/--timezone).",
+    )
+    parser.add_argument(
+        "-tz",
+        "--timezone",
+        dest="tz",
+        action="store",
+        required=False,
+        type=str,
+        metavar="<Olson timezone string>",
+        default="UTC",
+        help="Specify a timezone (used only in conjunction with -dt/--datetime, default is 'UTC').",
+    )
     options = parser.parse_args()
     if options.date_:
         try:
@@ -350,12 +392,15 @@ def parse_options():
             options.dt = options.dt.replace(" ", "T")
             options.dt = datetime.strptime(options.dt, "%Y-%m-%dT%H:%M:%S")
         except Exception as err:
-            raise Exception("Failed to parse dt, make sure you use <yyyy-mm-ddTHH:MM:SS> format.") \
-                  from err
+            raise Exception(
+                "Failed to parse dt, make sure you use <yyyy-mm-ddTHH:MM:SS> format."
+            ) from err
     if options.tz and options.tz not in pytz.all_timezones:
         supported_timezones = ", ".join([f"'{tz}'" for tz in pytz.all_timezones])
-        print(f"The specified timezone (-tz/--timezone) '{options.tz}' was not recognised. "
-              f"Here's a full list of supported time zones: \n{supported_timezones}")
+        print(
+            f"The specified timezone (-tz/--timezone) '{options.tz}' was not recognised. "
+            f"Here's a full list of supported time zones: \n{supported_timezones}"
+        )
     return options
 
 
