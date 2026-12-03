@@ -76,7 +76,7 @@ TEST_VALUES = [  # Should probably load these from file or at least a separate m
     # 2021-03-28 SP46 (GMT...BST) (46 SPs) <-> SP ending 2021-03-28T23:00:00Z <-> SP ending 1616972400
     {
         "sp": (date(2021, 3, 28), 46),
-        "dt": datetime(2021, 3, 28, 23, 30, tzinfo=pytz.utc),
+        "dt": datetime(2021, 3, 28, 23, 00, tzinfo=pytz.utc),
         "ts": 1616972400,
     },
     # 2021-03-29 SP1 (BST) (48 SPs) <-> SP ending 2021-03-28T23:30:00Z <-> SP ending 1616974200
