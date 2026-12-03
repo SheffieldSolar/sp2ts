@@ -1,4 +1,3 @@
-#!/usr/bin/python3
 """
 Unit tests for the sp2ts library.
 
@@ -165,8 +164,8 @@ class sp2tsTestCase(unittest.TestCase):
         self.assertEqual(to_unixtime(dt_no_dst_naive, "Europe/London"), 1585398896)
         self.assertEqual(to_unixtime(dt_dst_naive, "Europe/London"), 1585481696)
         # Test validations
-        self.assertRaises(Exception, to_unixtime, dt_no_dst_naive)
-        self.assertRaises(Exception, to_unixtime, dt_dst_naive)
+        self.assertRaises(ValueError, to_unixtime, dt_no_dst_naive)
+        self.assertRaises(ValueError, to_unixtime, dt_dst_naive)
 
     def test_from_unixtime(self):
         """
@@ -226,9 +225,11 @@ class sp2tsTestCase(unittest.TestCase):
             {"sp": (date(2021, 11, 1), 49), "error": ValueError},
         ]
         for testval in error_test_values:
-            with self.subTest(test_type="errors", sp=testval["sp"]):
-                with self.assertRaises(testval["error"]):
-                    sp2ts(date_=testval["sp"][0], sp_=testval["sp"][1])
+            with (
+                self.subTest(test_type="errors", sp=testval["sp"]),
+                self.assertRaises(testval["error"]),
+            ):
+                sp2ts(date_=testval["sp"][0], sp_=testval["sp"][1])
 
     def test_ts2sp(self):
         """
@@ -260,9 +261,11 @@ class sp2tsTestCase(unittest.TestCase):
             {"ts": 2140043400, "error": ValueError},
         ]
         for testval in error_test_values:
-            with self.subTest(test_type="errors", sp=testval["ts"]):
-                with self.assertRaises(testval["error"]):
-                    ts2sp(testval["ts"])
+            with (
+                self.subTest(test_type="errors", sp=testval["ts"]),
+                self.assertRaises(testval["error"]),
+            ):
+                ts2sp(testval["ts"])
 
 
 if __name__ == "__main__":

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 A module for converting between the settlement periods used by GB electricity industry, Unix
 timestamps and Python datetime objects.
@@ -92,7 +91,7 @@ def to_unixtime(datetime_: datetime, timezone_: str | None = None) -> int:
     _validate_datetime("datetime_", datetime_)
     _validate_timezone("timezone_", timezone_)
     if not timezone_ and not datetime_.tzinfo:
-        raise Exception("EITHER datetime_ must contain tzinfo OR timezone_ must be passed.")
+        raise ValueError("EITHER datetime_ must contain tzinfo OR timezone_ must be passed.")
     if timezone_ and not datetime_.tzinfo:
         utc_datetime = pytz.timezone(timezone_).localize(datetime_).astimezone(pytz.utc)
     else:
@@ -263,7 +262,7 @@ def dt2sp(datetime_: datetime, timezone_: str | None = None) -> tuple[date, int]
     unixtime == seconds since epoch (Jan 01 1970 00:00:00 UTC)\n
     """
     if not timezone_ and not datetime_.tzinfo:
-        raise Exception("EITHER datetime_ must contain tzinfo OR timezone_ must be passed.")
+        raise ValueError("EITHER datetime_ must contain tzinfo OR timezone_ must be passed.")
     return ts2sp(to_unixtime(datetime_, timezone_))
 
 
@@ -385,14 +384,16 @@ def parse_options():
     if options.date_:
         try:
             options.date_ = datetime.strptime(options.date_, "%Y-%m-%d").date()
-        except Exception as err:
-            raise Exception("Failed to parse date, make sure you use <yyyy-mm-dd> format.") from err
+        except ValueError as err:
+            raise ValueError(
+                "Failed to parse date, make sure you use <yyyy-mm-dd> format."
+            ) from err
     if options.dt:
         try:
             options.dt = options.dt.replace(" ", "T")
             options.dt = datetime.strptime(options.dt, "%Y-%m-%dT%H:%M:%S")
-        except Exception as err:
-            raise Exception(
+        except ValueError as err:
+            raise ValueError(
                 "Failed to parse dt, make sure you use <yyyy-mm-ddTHH:MM:SS> format."
             ) from err
     if options.tz and options.tz not in pytz.all_timezones:

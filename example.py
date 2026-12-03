@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Example usage of the sp2ts module.
 
