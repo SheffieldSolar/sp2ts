@@ -9,7 +9,7 @@ A Python module for converting between the settlement periods used by GB electri
 * Convert settlement date and settlement period to Unix timestamp and vice versa.
 * Convert settlement date and settlement period to Python datetime object and vice versa.
 * Convert Python datetime objects to Unix timestamp and vice versa.
-* Developed and tested with Python 3.11, should work for 3.9+.
+* Recently refreshed with Python 3.14, should work for 3.11+.
 
 ## How do I get set up?
 
