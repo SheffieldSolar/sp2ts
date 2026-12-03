@@ -8,113 +8,108 @@ Unit tests for the sp2ts library.
 Jamie Taylor 2020-03-31
 """
 
-import unittest
 from datetime import date, datetime
 
 import pytest
 import pytz
-from data import TEST_VALUES, TEST_ERROR_VALUES_FOR_SP2TS, TEST_ERROR_VALUES_FOR_TS2SP
+from data import TEST_ERROR_VALUES_FOR_SP2TS, TEST_ERROR_VALUES_FOR_TS2SP, TEST_VALUES
 
 from sp2ts import dt2sp, from_unixtime, sp2dt, sp2ts, to_unixtime, ts2sp
 
 
-class sp2tsTestCase(unittest.TestCase):
-    """Tests for `sp2ts.py`."""
+def test_to_unixtime():
+    """
+    Test the `to_unixtime()` function with several test cases generated using
+    http://www.epochconverter.com/
 
-    def test_to_unixtime(self):
-        """
-        Test the `to_unixtime()` function with several test cases generated using
-        http://www.epochconverter.com/
+    Test datetimes:
+        2020-03-28 12:34:56 (GMT) -> 2020-03-28T12:34:56Z -> 1585398896
+        2020-03-29 12:34:56 (BST) -> 2020-03-29T11:34:56Z -> 1585481696
+    """
+    dt_no_dst_naive = datetime(2020, 3, 28, 12, 34, 56, tzinfo=None)
+    dt_no_dst_aware = pytz.timezone("Europe/London").localize(dt_no_dst_naive)
+    dt_dst_naive = datetime(2020, 3, 29, 12, 34, 56, tzinfo=None)
+    dt_dst_aware = pytz.timezone("Europe/London").localize(dt_dst_naive)
+    # Test with tz_info in the datetime object  (i.e. tz-aware datetime)
+    assert to_unixtime(dt_no_dst_aware) == 1585398896
+    assert to_unixtime(dt_dst_aware) == 1585481696
+    # Test with separate tz_info
+    assert to_unixtime(dt_no_dst_naive, "Europe/London") == 1585398896
+    assert to_unixtime(dt_dst_naive, "Europe/London") == 1585481696
+    # Test validations
+    with pytest.raises(ValueError):
+        to_unixtime(dt_no_dst_naive)
+    with pytest.raises(ValueError):
+        to_unixtime(dt_dst_naive)
 
-        Test datetimes:
-            2020-03-28 12:34:56 (GMT) -> 2020-03-28T12:34:56Z -> 1585398896
-            2020-03-29 12:34:56 (BST) -> 2020-03-29T11:34:56Z -> 1585481696
-        """
-        dt_no_dst_naive = datetime(2020, 3, 28, 12, 34, 56, tzinfo=None)
-        dt_no_dst_aware = pytz.timezone("Europe/London").localize(dt_no_dst_naive)
-        dt_dst_naive = datetime(2020, 3, 29, 12, 34, 56, tzinfo=None)
-        dt_dst_aware = pytz.timezone("Europe/London").localize(dt_dst_naive)
-        # Test with tz_info in the datetime object  (i.e. tz-aware datetime)
-        self.assertEqual(to_unixtime(dt_no_dst_aware), 1585398896)
-        self.assertEqual(to_unixtime(dt_dst_aware), 1585481696)
-        # Test with separate tz_info
-        self.assertEqual(to_unixtime(dt_no_dst_naive, "Europe/London"), 1585398896)
-        self.assertEqual(to_unixtime(dt_dst_naive, "Europe/London"), 1585481696)
-        # Test validations
-        self.assertRaises(ValueError, to_unixtime, dt_no_dst_naive)
-        self.assertRaises(ValueError, to_unixtime, dt_dst_naive)
 
-    def test_from_unixtime(self):
-        """
-        Test the `from_unixtime()` function with several test cases generated using
-        http://www.epochconverter.com/
+def test_from_unixtime():
+    """
+    Test the `from_unixtime()` function with several test cases generated using
+    http://www.epochconverter.com/
 
-        Test datetimes:
-            2020-03-28 12:34:56 (GMT) <-> 2020-03-28T12:34:56Z <-> 1585398896
-            2020-03-29 12:34:56 (BST) <-> 2020-03-29T11:34:56Z <-> 1585481696
-        """
-        d1 = datetime(2020, 3, 28, 12, 34, 56, tzinfo=None)
-        d2 = datetime(2020, 3, 29, 12, 34, 56, tzinfo=None)
-        dt_no_dst_aware = pytz.timezone("Europe/London").localize(d1)
-        dt_no_dst_aware_utc = datetime(2020, 3, 28, 12, 34, 56, tzinfo=pytz.utc)
-        dt_dst_aware = pytz.timezone("Europe/London").localize(d2)
-        dt_dst_aware_utc = datetime(2020, 3, 29, 11, 34, 56, tzinfo=pytz.utc)
-        # Test with no tz_info in datetime object and no tz_info passed
-        self.assertEqual(from_unixtime(1585398896), dt_no_dst_aware_utc)
-        self.assertEqual(from_unixtime(1585481696), dt_dst_aware_utc)
-        # Test with no tz_info in datetime object and tz_info passed
-        self.assertEqual(from_unixtime(1585398896, "Europe/London"), dt_no_dst_aware)
-        self.assertEqual(from_unixtime(1585481696, "Europe/London"), dt_dst_aware)
-        self.assertEqual(from_unixtime(1585398896, "UTC"), dt_no_dst_aware_utc)
-        self.assertEqual(from_unixtime(1585481696, "UTC"), dt_dst_aware_utc)
+    Test datetimes:
+        2020-03-28 12:34:56 (GMT) <-> 2020-03-28T12:34:56Z <-> 1585398896
+        2020-03-29 12:34:56 (BST) <-> 2020-03-29T11:34:56Z <-> 1585481696
+    """
+    d1 = datetime(2020, 3, 28, 12, 34, 56, tzinfo=None)
+    d2 = datetime(2020, 3, 29, 12, 34, 56, tzinfo=None)
+    dt_no_dst_aware = pytz.timezone("Europe/London").localize(d1)
+    dt_no_dst_aware_utc = datetime(2020, 3, 28, 12, 34, 56, tzinfo=pytz.utc)
+    dt_dst_aware = pytz.timezone("Europe/London").localize(d2)
+    dt_dst_aware_utc = datetime(2020, 3, 29, 11, 34, 56, tzinfo=pytz.utc)
+    # Test with no tz_info in datetime object and no tz_info passed
+    assert from_unixtime(1585398896) == dt_no_dst_aware_utc
+    assert from_unixtime(1585481696) == dt_dst_aware_utc
+    # Test with no tz_info in datetime object and tz_info passed
+    assert from_unixtime(1585398896, "Europe/London") == dt_no_dst_aware
+    assert from_unixtime(1585481696, "Europe/London") == dt_dst_aware
+    assert from_unixtime(1585398896, "UTC") == dt_no_dst_aware_utc
+    assert from_unixtime(1585481696, "UTC") == dt_dst_aware_utc
 
-    def test_sp2ts(self):
-        """
-        Test the `sp2ts()` function.
 
-        See circulars from Elexon in the Docs directory for settlement period convention on days
-        where GB transitions from GMT to BST and vice versa.
-        """
-        for testval in TEST_VALUES:
-            with self.subTest(test_type="values", sp=testval["sp"]):
-                self.assertEqual(sp2ts(testval["sp"][0], testval["sp"][1]), testval["ts"])
+@pytest.mark.parametrize("testval", TEST_VALUES)
+def test_sp2ts(testval):
+    """
+    Test the `sp2ts()` function.
 
-    def test_sp2ts_errors(self):
-        """
-        Test the `sp2ts()` function.
+    See circulars from Elexon in the Docs directory for settlement period convention on days
+    where GB transitions from GMT to BST and vice versa.
+    """
+    assert sp2ts(testval["sp"][0], testval["sp"][1]) == testval["ts"]
 
-        Test raise error on bad date or SP (especially long-day/short-day during clock change).
-        """
-        for testval in TEST_ERROR_VALUES_FOR_SP2TS:
-            with (
-                self.subTest(test_type="errors", sp=testval["sp"]),
-                self.assertRaises(testval["error"]),
-            ):
-                sp2ts(date_=testval["sp"][0], sp_=testval["sp"][1])
 
-    def test_ts2sp(self):
-        """
-        Test the `ts2sp()` function.
+@pytest.mark.parametrize("testval", TEST_ERROR_VALUES_FOR_SP2TS)
+def test_sp2ts_errors(testval):
+    """
+    Test the `sp2ts()` function.
 
-        See circulars from Elexon in the Docs directory for settlement period convention on days
-        where GB transitions from GMT to BST and vice versa.
-        """
-        for testval in TEST_VALUES:
-            with self.subTest(test_type="values", ts=testval["ts"]):
-                self.assertEqual(ts2sp(testval["ts"]), testval["sp"])
+    Test raise error on bad date or SP (especially long-day/short-day during clock change).
+    """
+    with pytest.raises(testval["error"]):
+        sp2ts(date_=testval["sp"][0], sp_=testval["sp"][1])
 
-    def test_ts2sp_errors(self):
-        """
-        Test the `ts2sp()` function errors.
 
-        Test raise error when timestamp is wrong type or doesn't exist or isn't a 30 min interval.
-        """
-        for testval in TEST_ERROR_VALUES_FOR_TS2SP:
-            with (
-                self.subTest(test_type="errors", sp=testval["ts"]),
-                self.assertRaises(testval["error"]),
-            ):
-                ts2sp(testval["ts"])
+@pytest.mark.parametrize("testval", TEST_VALUES)
+def test_ts2sp(testval):
+    """
+    Test the `ts2sp()` function.
+
+    See circulars from Elexon in the Docs directory for settlement period convention on days
+    where GB transitions from GMT to BST and vice versa.
+    """
+    assert ts2sp(testval["ts"]) == testval["sp"]
+
+
+@pytest.mark.parametrize("testval", TEST_ERROR_VALUES_FOR_TS2SP)
+def test_ts2sp_errors(testval):
+    """
+    Test the `ts2sp()` function errors.
+
+    Test raise error when timestamp is wrong type or doesn't exist or isn't a 30 min interval.
+    """
+    with pytest.raises(testval["error"]):
+        ts2sp(testval["ts"])
 
 
 @pytest.mark.parametrize(
@@ -228,7 +223,3 @@ def test_dt2sp(testval):
     assert dt2sp(testval["dt"]) == testval["sp"]
     naive_utc = testval["dt"].replace(tzinfo=None)
     assert dt2sp(naive_utc, "UTC") == testval["sp"]
-
-
-if __name__ == "__main__":
-    unittest.main()
