@@ -155,7 +155,7 @@ def sp2ts(date_: date, sp_: int, closed: str = "right") -> int:
     if date_ < min_date or date_ > max_date:
         raise ValueError(
             f"`date_` is outside supported range: {date_.isoformat()} (supported "
-            f"range is {min_date.isoformat()} <= date_ <= {max_date.isoformat()}"
+            f"range is {min_date.isoformat()} <= date_ <= {max_date.isoformat()})"
         )
     date_ts = to_unixtime(datetime.combine(date_, time()), "UTC")
     ts_raw = date_ts + 30 * 60 * int(sp_)
@@ -216,7 +216,7 @@ def ts2sp(timestamp_: int) -> tuple[date, int]:
         raise ValueError(
             f"`timestamp_` is outside supported range: {timestamp_} (supported range "
             f"is {TRANSITION_DATES_TS[0][0]} <= timestamp_ <= "
-            f"{TRANSITION_DATES_TS[-1][1]}"
+            f"{TRANSITION_DATES_TS[-1][1]})"
         )
     if timestamp_ % 1800 != 0:
         raise ValueError(f"`timestamp_` does not fall on settlement period boundary: {timestamp_}")
@@ -291,7 +291,7 @@ def _validate_timestamp(name, timestamp_):
     if not isinstance(timestamp_, (int, np.int32, np.int64)):
         raise TypeError(f"`{name}` must be of type int")
     if timestamp_ < 0:
-        raise ValueError("Invalid value for `{name}`, Unix timestamps cannot be negative")
+        raise ValueError(f"Invalid value for `{name}`, Unix timestamps cannot be negative")
 
 
 def _validate_closed(name, closed):
