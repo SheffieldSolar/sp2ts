@@ -38,7 +38,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/SheffieldSolar/sp2ts"
-Documentation = "https://sheffieldsolar.github.io/PV_Live-API/build/html/index.html"
+Documentation = "https://sheffieldsolar.github.io/sp2ts/NOT_YET_SETUP"
 Repository = "https://github.com/SheffieldSolar/sp2ts"
 "Bug Tracker" = "https://github.com/SheffieldSolar/sp2ts/issues"
 
