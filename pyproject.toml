@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -14,7 +14,8 @@ maintainers = [
 ]
 description = "Convert between the settlement periods used by GB electricity industry and Unix timestamps."
 readme = "README.md"
-license = {file = "LICENSE.txt"}
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE.txt"]
 keywords = ["timestamp", "timezone", "settlement period", "settlement date", "settlement time", "electricity market"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -38,7 +39,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/SheffieldSolar/sp2ts"
-Documentation = "https://sheffieldsolar.github.io/sp2ts/NOT_YET_SETUP"
+Documentation = "https://github.com/SheffieldSolar/sp2ts#readme"
 Repository = "https://github.com/SheffieldSolar/sp2ts"
 "Bug Tracker" = "https://github.com/SheffieldSolar/sp2ts/issues"
 
@@ -73,3 +74,9 @@ where = ["src"]
 default = true
 url = "https://pypi.org/simple"
 # END ANSIBLE MANAGED BLOCK
+
+[[tool.uv.index]]
+name = "testpypi"
+url = "https://test.pypi.org/simple/"
+publish-url = "https://test.pypi.org/legacy/"
+explicit = true
