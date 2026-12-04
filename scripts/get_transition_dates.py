@@ -1,30 +1,34 @@
 """
 Utility for generating a list of transition date timestamps for use in sp2ts.
-Always test the outputs carefully in case there have been changes in the behvaiour of pytz or
+Always test the outputs carefully in case there have been changes in the behaviour of zoneinfo or
 datetime!
 
 Jamie Taylor
 2024-02-20
 """
 
-from datetime import datetime, time
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 import pandas as pd
-from pytz import timezone
 
 from sp2ts import to_unixtime
 
 
 def main():
-    tz = timezone("Europe/London")
+    tz = ZoneInfo("Europe/London")
+    start_date = date(1990, 1, 1)
+    end_date = date(2037, 12, 31)
+    all_dates = [start_date + timedelta(days=i) for i in range((end_date - start_date).days + 1)]
     transition_dates = pd.DataFrame(
         [
-            [d.year, d.date(), to_unixtime(datetime.combine(d.date(), time(0)), timezone_="UTC")]
-            for d in tz._utc_transition_times[20:]
+            [d.year, d, to_unixtime(datetime.combine(d, time(0)), timezone_="UTC")]
+            for d in all_dates
+            if datetime.combine(d, time(0), tzinfo=tz).utcoffset()
+            != datetime.combine(d + timedelta(days=1), time(0), tzinfo=tz).utcoffset()
         ],
         columns=["year", "transition_date", "transition_date_ts"],
     )
-    transition_dates = transition_dates.loc[(transition_dates.year >= 1990)]
     transition_dates["transition_number"] = (
         transition_dates.groupby("year")["transition_date"].rank().astype("Int64")
     )

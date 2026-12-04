@@ -34,7 +34,7 @@ classifiers = [
 ]
 dependencies = [
     "numpy>=2.0.2",
-    "pytz>=2026.6",
+    "tzdata; sys_platform == 'win32'",
 ]
 
 [project.urls]

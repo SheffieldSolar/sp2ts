@@ -8,10 +8,10 @@ timestamps and Python datetime objects.
 """
 
 import argparse
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
+from zoneinfo import ZoneInfo, available_timezones
 
 import numpy as np
-import pytz
 
 # See get_transition_dates.py
 TRANSITION_DATES_TS = [
@@ -86,17 +86,17 @@ def to_unixtime(datetime_: datetime, timezone_: str | None = None) -> int:
     unixtime == seconds since epoch (Jan 01 1970 00:00:00 UTC)\n
     See Also
     --------
-    `Python module pytz docs <http://pythonhosted.org/pytz/>`_
+    `Python module zoneinfo docs <https://docs.python.org/3/library/zoneinfo.html>`_
     """
     _validate_datetime("datetime_", datetime_)
     _validate_timezone("timezone_", timezone_)
     if not timezone_ and not datetime_.tzinfo:
         raise ValueError("EITHER datetime_ must contain tzinfo OR timezone_ must be passed.")
     if timezone_ and not datetime_.tzinfo:
-        utc_datetime = pytz.timezone(timezone_).localize(datetime_).astimezone(pytz.utc)
+        utc_datetime = datetime_.replace(tzinfo=ZoneInfo(timezone_)).astimezone(UTC)
     else:
-        utc_datetime = datetime_.astimezone(pytz.utc)
-    unixtime = int((utc_datetime - datetime(1970, 1, 1, 0, 0, 0, 0, pytz.utc)).total_seconds())
+        utc_datetime = datetime_.astimezone(UTC)
+    unixtime = int((utc_datetime - datetime(1970, 1, 1, 0, 0, 0, 0, UTC)).total_seconds())
     return unixtime
 
 
@@ -117,11 +117,11 @@ def from_unixtime(timestamp_: int, timezone_: str = "UTC") -> datetime:
     Notes
     -----
     unixtime == seconds since epoch (Jan 01 1970 00:00:00 UTC)\n
-    pytz http://pythonhosted.org/pytz/\n
+    zoneinfo https://docs.python.org/3/library/zoneinfo.html\n
     """
     _validate_timestamp("timestamp_", timestamp_)
     _validate_timezone("timezone_", timezone_)
-    return datetime.fromtimestamp(timestamp_, tz=pytz.timezone(timezone_))
+    return datetime.fromtimestamp(timestamp_, tz=ZoneInfo(timezone_))
 
 
 def sp2ts(date_: date, sp_: int, closed: str = "right") -> int:
@@ -282,8 +282,8 @@ def _validate_timezone(name, timezone_):
     if timezone_ is not None and not isinstance(timezone_, str):
         raise TypeError(f"`{name}` must be of type string")
     # try:
-    # tzinfo = pytz.timezone(timezone_)
-    # except pytz.exceptions.UnknownTimeZoneError:
+    # tzinfo = ZoneInfo(timezone_)
+    # except ZoneInfoNotFoundError:
     # raise ValueError(f"Unknown timezone '{timezone_}'")
 
 
@@ -396,8 +396,9 @@ def parse_options():
             raise ValueError(
                 "Failed to parse dt, make sure you use <yyyy-mm-ddTHH:MM:SS> format."
             ) from err
-    if options.tz and options.tz not in pytz.all_timezones:
-        supported_timezones = ", ".join([f"'{tz}'" for tz in pytz.all_timezones])
+    all_timezones = sorted(available_timezones())
+    if options.tz and options.tz not in all_timezones:
+        supported_timezones = ", ".join([f"'{tz}'" for tz in all_timezones])
         print(
             f"The specified timezone (-tz/--timezone) '{options.tz}' was not recognised. "
             f"Here's a full list of supported time zones: \n{supported_timezones}"

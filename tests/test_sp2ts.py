@@ -8,10 +8,10 @@ Unit tests for the sp2ts library.
 Jamie Taylor 2020-03-31
 """
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
+from zoneinfo import ZoneInfo
 
 import pytest
-import pytz
 from data import TEST_ERROR_VALUES_FOR_SP2TS, TEST_ERROR_VALUES_FOR_TS2SP, TEST_VALUES
 
 from sp2ts import dt2sp, from_unixtime, sp2dt, sp2ts, to_unixtime, ts2sp
@@ -27,9 +27,9 @@ def test_to_unixtime():
         2020-03-29 12:34:56 (BST) -> 2020-03-29T11:34:56Z -> 1585481696
     """
     dt_no_dst_naive = datetime(2020, 3, 28, 12, 34, 56, tzinfo=None)
-    dt_no_dst_aware = pytz.timezone("Europe/London").localize(dt_no_dst_naive)
+    dt_no_dst_aware = dt_no_dst_naive.replace(tzinfo=ZoneInfo("Europe/London"))
     dt_dst_naive = datetime(2020, 3, 29, 12, 34, 56, tzinfo=None)
-    dt_dst_aware = pytz.timezone("Europe/London").localize(dt_dst_naive)
+    dt_dst_aware = dt_dst_naive.replace(tzinfo=ZoneInfo("Europe/London"))
     # Test with tz_info in the datetime object  (i.e. tz-aware datetime)
     assert to_unixtime(dt_no_dst_aware) == 1585398896
     assert to_unixtime(dt_dst_aware) == 1585481696
@@ -54,10 +54,10 @@ def test_from_unixtime():
     """
     d1 = datetime(2020, 3, 28, 12, 34, 56, tzinfo=None)
     d2 = datetime(2020, 3, 29, 12, 34, 56, tzinfo=None)
-    dt_no_dst_aware = pytz.timezone("Europe/London").localize(d1)
-    dt_no_dst_aware_utc = datetime(2020, 3, 28, 12, 34, 56, tzinfo=pytz.utc)
-    dt_dst_aware = pytz.timezone("Europe/London").localize(d2)
-    dt_dst_aware_utc = datetime(2020, 3, 29, 11, 34, 56, tzinfo=pytz.utc)
+    dt_no_dst_aware = d1.replace(tzinfo=ZoneInfo("Europe/London"))
+    dt_no_dst_aware_utc = datetime(2020, 3, 28, 12, 34, 56, tzinfo=UTC)
+    dt_dst_aware = d2.replace(tzinfo=ZoneInfo("Europe/London"))
+    dt_dst_aware_utc = datetime(2020, 3, 29, 11, 34, 56, tzinfo=UTC)
     # Test with no tz_info in datetime object and no tz_info passed
     assert from_unixtime(1585398896) == dt_no_dst_aware_utc
     assert from_unixtime(1585481696) == dt_dst_aware_utc
