@@ -143,70 +143,56 @@ def test_from_unixtime_autumn_fold():
     Test the `fold` attribute returned by `from_unixtime()` during autumn fall-back
     (2026-10-25 01:30:00 Europe/London).
 
-    Current behaviour (pytz):
-    - Both 00:30Z (first 01:30, BST) and 01:30Z (second 01:30, GMT) return `fold == 0`
-      because pytz does not set PEP 495 `fold=1` on repeated wall-clock times.
-
-    Change upon moving to zoneinfo:
-    - `first_0130` (00:30Z, BST) will remain `fold == 0`.
-    - `second_0130` (01:30Z, GMT) WILL CHANGE to `fold == 1`.
+    Now using zoneinfo instead of pytz so .fold according to PEP 495.
     """
     first_0130 = from_unixtime(1792888200, "Europe/London")
     second_0130 = from_unixtime(1792891800, "Europe/London")
 
-    assert first_0130.fold == 0
-    # CURRENT PYTZ BEHAVIOUR (will change to `assert second_0130.fold == 1` under zoneinfo):
-    assert second_0130.fold == 0
+    assert first_0130.fold == 0  # same as prior version using pytz
+    assert second_0130.fold == 1  # was 0 with prior version using pytz
 
 
 @pytest.mark.parametrize(
-    ("fold", "current_pytz_ts", "current_pytz_sp"),
+    ("fold", "expected_ts", "expected_sp"),
     [
-        # CURRENT PYTZ BEHAVIOUR:
-        # pytz.localize() ignores `fold` and defaults to `is_dst=False` (GMT, +00:00),
-        # so both fold=0 and fold=1 resolve to the second occurrence (01:30Z -> SP5).
-        #
-        # CHANGE UPON MOVING TO ZONEINFO:
-        # - fold=0 (default on naive datetime): WILL CHANGE to 1792888200 / (date(2026, 10, 25), 3)
-        #   (first occurrence: 01:30 BST = 00:30Z, SP3).
-        # - fold=1: WILL REMAIN 1792891800 / (date(2026, 10, 25), 5)
-        #   (second occurrence: 01:30 GMT = 01:30Z, SP5).
-        (0, 1792891800, (date(2026, 10, 25), 5)),
+        # With zoneinfo (PEP 495):
+        # - fold=0 (default on naive datetime): first occurrence (01:30 BST = 00:30Z, SP3).
+        # - fold=1: second occurrence (01:30 GMT = 01:30Z, SP5).
+        (
+            0,
+            1792888200,
+            (date(2026, 10, 25), 3),
+        ),  # was (0, 1792891800, (date(2026, 10, 25), 5)) with prior version using pytz
         (1, 1792891800, (date(2026, 10, 25), 5)),
     ],
 )
-def test_naive_ambiguous_autumn_current_vs_fold(fold, current_pytz_ts, current_pytz_sp):
+def test_naive_ambiguous_autumn_fold(fold, expected_ts, expected_sp):
     """
-    Document current pytz handling of naive ambiguous autumn datetimes
-    (2026-10-25 01:30:00 Europe/London) with fold=0 and fold=1.
+    Test zoneinfo handling of naive ambiguous autumn datetimes
     """
     ambiguous_naive = datetime(2026, 10, 25, 1, 30, 0, fold=fold)
-    assert to_unixtime(ambiguous_naive, "Europe/London") == current_pytz_ts
-    assert dt2sp(ambiguous_naive, "Europe/London") == current_pytz_sp
+    assert to_unixtime(ambiguous_naive, "Europe/London") == expected_ts
+    assert dt2sp(ambiguous_naive, "Europe/London") == expected_sp
 
 
 @pytest.mark.parametrize(
-    ("fold", "current_pytz_ts"),
+    ("fold", "expected_ts"),
     [
-        # CURRENT PYTZ BEHAVIOUR:
         # 2026-03-29 01:30:00 never occurs in Europe/London (clocks skip 01:00 -> 02:00).
-        # pytz.localize() ignores `fold` and applies standard time (GMT, +00:00), returning
-        # 01:30Z (1774747800, which corresponds to 02:30 BST / SP3) for both fold values.
-        #
-        # CHANGE UPON MOVING TO ZONEINFO (unless explicit non-existent time validation is added):
-        # - fold=0 (default): WILL REMAIN 1774747800 (uses pre-transition GMT +00:00 offset).
-        # - fold=1: WILL CHANGE to 1774744200 (uses post-transition BST +01:00 offset -> 00:30Z).
+        # Under zoneinfo (PEP 495):
+        # - fold=0 (default): uses pre-transition GMT (+00:00) offset -> 01:30Z (1774747800).
+        # - fold=1: uses post-transition BST (+01:00) offset -> 00:30Z (1774744200).
         (0, 1774747800),
-        (1, 1774747800),
+        (1, 1774744200),  # was (1, 1774747800) with prior version using pytz
     ],
 )
-def test_naive_nonexistent_spring_hour_current_vs_fold(fold, current_pytz_ts):
+def test_naive_nonexistent_spring_hour_fold(fold, expected_ts):
     """
-    Document current pytz handling of non-existent spring wall-clock times
+    Test zoneinfo handling of non-existent spring wall-clock times
     (2026-03-29 01:30:00 Europe/London).
     """
     skipped_naive = datetime(2026, 3, 29, 1, 30, 0, fold=fold)
-    assert to_unixtime(skipped_naive, "Europe/London") == current_pytz_ts
+    assert to_unixtime(skipped_naive, "Europe/London") == expected_ts
 
 
 @pytest.mark.parametrize("testval", TEST_VALUES)
